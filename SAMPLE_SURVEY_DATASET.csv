@@ -1,0 +1,58 @@
+PROVISIONAL SAMPLE DATA - for drafting only; replace with the actual survey responses
+Respondent,Group,Functional Suitability: Functional completeness,Functional Suitability: Functional correctness,Functional Suitability: Functional appropriateness,Performance Efficiency: Time behaviour,Performance Efficiency: Resource utilization,Performance Efficiency: Capacity,Compatibility: Co-existence,Compatibility: Interoperability,Usability: Appropriateness recognizability,Usability: Learnability,Usability: Operability,Usability: User error protection,Usability: User interface aesthetics,Usability: Accessibility,Reliability: Maturity,Reliability: Availability,Reliability: Fault tolerance,Reliability: Recoverability,Security: Confidentiality,Security: Integrity,Security: Non-repudiation,Security: Accountability,Security: Authenticity,Maintainability: Modularity,Maintainability: Reusability,Maintainability: Analysability,Maintainability: Modifiability,Maintainability: Testability,Portability: Adaptability,Portability: Installability,Portability: Replaceability
+R01,Research Coordinator,4,4,3,3,4,3,4,4,4,4,3,3,5,3,5,4,3,3,4,3,4,5,4,5,3,3,3,3,4,3,4
+R02,Research Coordinator,5,5,4,5,4,3,4,4,4,4,5,4,4,4,3,4,4,4,5,5,5,4,5,4,3,3,4,4,4,4,5
+R03,Research Coordinator,4,3,3,3,4,3,5,3,4,4,4,3,4,3,4,3,3,3,3,3,4,3,2,2,5,3,3,4,4,4,3
+R04,Research Coordinator,2,3,4,4,3,3,4,3,3,3,3,3,4,4,3,5,5,3,4,4,3,4,4,4,3,3,2,3,4,3,3
+R05,Research Coordinator,4,4,4,4,5,5,4,4,4,4,4,5,5,4,4,4,4,4,4,4,4,3,4,4,4,4,3,5,4,4,3
+R06,Research Coordinator,5,5,4,4,4,4,4,4,5,5,4,3,4,4,3,4,4,4,4,4,5,5,3,4,4,4,4,3,5,4,4
+R07,Research Coordinator,4,4,3,4,4,3,5,4,3,4,5,4,5,4,4,4,4,3,3,3,3,4,4,4,3,3,3,3,3,3,4
+R08,Faculty Research Adviser,5,4,3,4,3,3,4,4,3,5,4,3,4,5,3,4,3,4,4,4,4,3,4,4,3,4,2,3,4,3,3
+R09,Faculty Research Adviser,5,5,5,4,5,4,4,3,4,2,3,5,4,4,4,3,3,3,5,4,5,5,4,3,4,4,4,4,5,3,4
+R10,Faculty Research Adviser,5,5,5,4,5,3,5,5,5,5,4,4,4,4,4,4,5,4,4,5,5,4,4,5,5,3,4,4,4,4,4
+R11,Faculty Research Adviser,4,3,4,4,4,3,3,3,4,4,5,4,3,4,3,4,3,3,3,4,4,5,3,3,4,3,4,4,4,2,3
+R12,Faculty Research Adviser,4,5,4,4,5,5,3,4,4,4,4,4,3,4,3,4,3,4,4,5,4,3,3,4,3,3,5,4,4,3,4
+R13,Faculty Research Adviser,4,4,4,3,2,4,4,3,4,4,2,4,3,3,4,2,2,3,5,5,4,3,4,3,3,3,3,3,4,4,4
+R14,Faculty Research Adviser,3,3,5,4,3,3,4,2,3,3,3,4,3,4,4,4,3,3,3,4,3,4,4,4,3,2,3,3,4,3,3
+R15,Faculty Research Adviser,3,5,4,4,4,5,4,4,4,4,4,5,4,3,4,5,4,5,4,5,5,4,3,3,4,4,3,2,4,3,4
+R16,Faculty Research Adviser,3,4,5,4,3,4,3,4,5,4,3,5,5,5,3,4,5,2,4,3,4,4,4,3,3,4,3,4,4,4,3
+R17,Faculty Research Adviser,4,5,4,4,4,3,4,2,3,4,4,3,4,4,3,3,4,3,4,3,3,4,4,4,3,4,5,3,4,5,4
+R18,Faculty Research Adviser,3,5,5,2,3,5,4,3,4,5,4,5,5,4,3,2,3,4,4,5,3,4,5,4,4,4,4,3,4,5,4
+R19,Faculty Research Adviser,3,4,4,4,4,3,4,4,4,4,3,3,3,5,4,4,3,4,3,5,5,4,3,3,3,3,3,3,4,3,3
+R20,Faculty Research Adviser,4,2,3,3,3,4,4,4,3,4,4,4,4,4,2,3,4,2,4,4,4,3,5,3,3,3,5,4,4,5,3
+R21,Faculty Research Adviser,4,4,4,4,4,3,4,4,4,3,5,4,4,4,4,3,4,5,5,5,4,5,5,4,3,3,3,4,4,3,4
+R22,Student,5,3,4,4,4,4,4,2,3,3,4,4,4,4,3,4,4,3,5,3,4,5,4,4,4,4,3,3,3,4,3
+R23,Student,4,5,4,4,4,4,3,3,4,5,5,4,5,5,4,4,4,3,4,4,3,4,4,4,4,3,4,4,4,4,4
+R24,Student,4,3,3,5,4,4,4,5,3,4,4,5,4,5,4,5,3,4,4,4,4,4,3,3,4,4,3,4,4,3,4
+R25,Student,3,5,4,3,4,4,3,5,4,4,3,4,3,4,3,3,4,3,5,3,4,4,5,4,4,4,4,3,2,4,3
+R26,Student,4,4,4,5,4,3,3,4,4,2,3,4,3,4,4,3,2,4,3,4,4,3,4,3,4,2,3,3,2,4,3
+R27,Student,4,4,3,5,5,4,4,4,4,4,5,4,5,4,4,4,3,4,5,4,4,5,4,4,4,3,3,2,3,3,4
+R28,Student,4,4,4,4,3,5,4,4,4,4,5,5,5,3,4,4,5,5,4,4,3,4,5,4,3,3,5,5,4,4,4
+R29,Student,5,4,4,5,3,4,4,5,5,4,3,4,5,4,4,4,4,4,4,5,5,5,4,4,5,4,4,3,3,5,3
+R30,Student,4,4,5,4,4,4,4,5,4,4,4,5,4,5,5,5,4,3,5,5,4,4,5,5,4,3,4,4,5,4,4
+R31,Student,4,3,4,4,4,3,4,4,5,4,4,3,4,4,3,5,2,3,4,4,4,4,4,3,4,3,4,3,4,4,5
+R32,Student,5,4,3,5,4,4,3,5,3,5,4,3,5,4,4,4,3,5,5,5,4,4,4,4,4,3,4,4,3,4,4
+R33,Student,4,3,4,4,4,4,4,3,4,4,4,4,4,5,4,4,4,3,5,3,3,3,3,5,3,3,3,4,4,4,4
+R34,Student,4,5,3,5,3,4,4,3,4,4,5,3,5,4,3,4,3,4,4,4,5,3,5,3,3,4,2,5,4,3,4
+R35,Student,5,5,5,4,4,3,5,4,4,5,5,3,3,3,4,4,4,4,4,4,4,4,4,4,4,3,3,4,3,4,5
+R36,Student,5,4,4,4,4,4,4,4,3,4,5,5,4,5,5,4,5,4,5,5,4,4,5,4,3,4,5,4,4,4,4
+R37,Student,5,3,4,3,3,4,4,5,4,4,5,5,3,4,4,4,4,4,4,4,5,3,5,3,4,4,5,4,4,5,4
+R38,Student,4,4,4,4,4,4,5,2,4,3,4,4,4,3,3,3,4,4,4,4,4,5,4,4,4,3,4,5,4,4,4
+R39,Student,4,4,4,4,3,4,4,4,4,4,4,5,4,4,4,5,4,3,5,4,4,4,2,5,3,3,4,3,3,3,4
+R40,Student,4,4,4,4,3,4,3,2,4,3,3,4,4,5,4,5,4,3,3,3,3,4,3,3,4,2,3,4,2,4,3
+R41,Student,5,5,4,5,4,3,4,5,4,4,4,4,4,4,4,4,4,5,2,5,5,5,5,5,4,4,4,4,4,4,4
+R42,Student,3,4,5,5,5,5,4,4,5,5,4,4,5,4,5,4,3,4,4,5,4,5,5,4,5,5,3,4,4,4,4
+R43,Student,4,4,3,3,4,4,4,3,3,5,4,4,5,3,5,4,3,4,5,5,4,5,4,4,3,3,4,4,4,4,4
+R44,Student,5,5,3,4,4,3,4,4,5,5,4,3,3,4,4,3,3,3,5,4,4,4,3,4,5,3,4,5,3,3,3
+R45,Student,4,4,4,4,4,4,4,3,3,4,4,5,4,5,4,4,3,4,4,4,5,4,3,4,3,3,4,4,4,4,4
+R46,Student,4,5,5,4,4,4,5,5,5,4,5,5,5,5,5,4,5,5,5,4,5,5,5,3,4,4,5,5,5,4,4
+R47,Student,4,3,3,3,3,4,3,4,4,4,2,3,3,3,4,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,3
+R48,Student,4,4,3,2,4,3,4,4,4,4,5,4,5,4,4,4,3,3,5,4,3,4,4,3,4,3,4,4,3,5,4
+R49,Student,3,4,3,3,3,3,3,3,2,4,4,3,3,3,2,3,3,3,3,3,4,3,4,2,4,4,3,2,3,4,4
+R50,Student,3,4,5,3,4,4,3,5,4,4,4,4,4,3,2,2,3,4,3,3,4,5,4,3,2,3,3,4,4,2,3
+R51,Student,4,4,4,4,3,3,4,3,3,4,5,5,4,3,3,4,3,3,4,3,3,3,4,4,4,4,5,2,4,3,3
+R52,Student,4,5,4,4,3,4,2,4,5,5,5,5,5,4,5,4,4,4,4,5,5,4,4,4,3,4,4,3,4,4,4
+R53,Student,5,4,4,4,3,3,4,5,5,4,4,5,4,4,4,4,4,4,4,5,4,4,5,5,5,4,4,5,3,4,5
+R54,Student,4,4,3,4,4,4,3,4,4,4,4,3,3,4,4,2,4,4,5,4,3,4,5,4,3,3,3,3,4,3,3
+R55,Student,4,3,5,4,3,3,3,3,4,4,4,5,5,4,4,2,5,4,3,4,4,3,4,4,4,4,3,4,4,4,4
+R56,Student,4,4,4,4,3,4,4,4,4,4,5,4,4,3,4,4,2,3,5,3,4,3,4,5,5,3,4,4,3,3,3

@@ -1,0 +1,89 @@
+Loading Sentence-BERT (all-MiniLM-L6-v2)…
+PASS  Department staff makes an adviser the BSIT program coordinator
+PASS  Research Office does not appoint coordinators (the staff does)
+PASS  A coordinator cannot appoint coordinators
+PASS  Department staff imports titles (existing ones skipped)  — 0 added
+PASS  Research Office does not encode titles (the staff does)
+PASS  Coordinator oversees but does not encode titles
+PASS  Repository has the sample studies  — 21 studies
+PASS  Student is blocked from adding repository titles
+PASS  Student is blocked from writing the activity log directly
+PASS  Student without adviser cannot submit  — Your group has no adviser yet. Apply to one on the My Adviser page.
+PASS  Adviser cannot raise their own advisee limit (only the staff)  — limit 5
+PASS  Student cannot change their own role
+PASS  Nobody can insert advisements directly (only through the workflow)
+PASS  Coordinator cannot change adviser limits (staff encodes them)
+PASS  Research Office cannot edit advisers (managed by department staff)
+PASS  Research Office cannot assign advisers
+PASS  Student cannot apply to an adviser the staff marked not accepting  — Engr. Paolo Garcia is not accepting advisees right now
+PASS  Project manager lists the group members
+PASS  Student group applies to an adviser
+PASS  Only one pending request at a time
+PASS  Adviser sees the applicant's group members  — Maria Clara Santos, Jose Rizal Mercado, Andres Bonifacio Cruz
+PASS  Another adviser cannot answer the application
+PASS  Adviser accepts the application
+PASS  Student group now has an adviser
+PASS  Near-copy of an existing title is flagged as possible duplicate  — 98% vs "Web-Based Library Management System for Central Philippines State University Main Campus"
+PASS  Reworded title still finds the attendance study (meaning match)  — 82% sem=0.82 lex=0.48
+PASS  Unrelated title scores low  — 30% top match "Customer Satisfaction on the Services of Selected Cooperatives in Kabankalan City"
+PASS  Title check is recorded
+PASS  Student submits title to adviser
+PASS  Research Office cannot approve (only the adviser can)
+PASS  Adviser must write feedback when asking for revision
+PASS  Adviser requests revision with feedback
+PASS  Student revises title (version 2)
+PASS  Adviser approves version 2
+PASS  Proposal is approved at version 2  — {"status":"approved","version_count":2,"current_title":"Web-Based Thesis Consultation Tracking System for Research Advisers and Students of CPSU Main Campus"}
+PASS  Approved title can no longer be changed
+PASS  Student sends message to adviser
+PASS  Adviser replies
+PASS  Student cannot send a message pretending to be the adviser
+PASS  Messages cannot be edited after sending
+PASS  Adviser can mark the student's message as read
+PASS  Change request needs a real reason
+PASS  Student requests a change of adviser
+PASS  A regular adviser cannot decide change requests
+PASS  Coordinator must give a reason when declining
+PASS  Coordinator approves the change of adviser
+PASS  Titles carried over to the new adviser  — 10 title(s)
+PASS  Previous adviser no longer sees the group's titles
+PASS  Advisee limit is enforced  — Dr. Maria Santos already has 0 of 0 advisees (limit reached)
+PASS  Coordinator changes the adviser directly (with carry over)
+PASS  Approved title carried back to the first adviser
+PASS  Adviser directory shows loads and limits  — 3 advisers
+PASS  Student sees only the advisers of their own college
+PASS  A student group must stay under a program of its college
+PASS  A program can have two coordinators  — 2 coordinators
+PASS  New program coordinator sees the program's request history (carried over)  — 17 requests
+PASS  Removed coordinator goes back to being a regular adviser
+PASS  Removed coordinator no longer oversees the program's groups
+PASS  Hand-over back: roles restored
+PASS  A group cannot mark itself completed
+PASS  Another adviser cannot complete someone else's group
+PASS  Completion needs the final abstract
+PASS  Adviser marks the group's research as completed
+PASS  Finished study is added to the repository with the group as authors  — Juan Dela Cruz; Maria Clara Santos; Jose Rizal Mercado; Andres Bonifacio Cruz
+PASS  Adviser's slot is freed  — 1 → 0
+PASS  Completed group is read-only (cannot apply again)  — Your group has completed its research. This account is now read-only.
+PASS  Completed group's record is frozen
+PASS  Conversation becomes read-only after completion
+PASS  Next groups' AI check now finds the finished study  — 96%
+PASS  Staff can reopen a group marked by mistake
+PASS  Student's activity log contains "title_checked"
+PASS  Student's activity log contains "proposal_submitted"
+PASS  Student's activity log contains "proposal_needs_revision"
+PASS  Student's activity log contains "proposal_revised"
+PASS  Student's activity log contains "proposal_approved"
+PASS  Student's activity log contains "message_sent"
+PASS  Student's activity log contains "abstract_viewed"
+PASS  Student's activity log contains "adviser_application_sent"
+PASS  Student's activity log contains "adviser_application_accepted"
+PASS  Student's activity log contains "adviser_assigned"
+PASS  Student's activity log contains "adviser_change_requested"
+PASS  Student's activity log contains "adviser_change_approved"
+PASS  Student's activity log contains "adviser_changed"
+PASS  Student's activity log contains "group_completed"
+PASS  Student's activity log contains "group_reopened"
+PASS  Adviser sees the advisee's activity  — 51 entries
+
+All checks passed.
