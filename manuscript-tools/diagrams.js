@@ -277,7 +277,7 @@ figs.flow_ro = userFlow("RDEC", [
 ]);
 figs.flow_staff = userFlow("Department Staff", [
   ["Advisers", [["Create adviser accounts"], ["Set advisee limit and", "Accepting switch"]]],
-  ["Access Codes", [["View the codes of each", "program and coordinator"], ["Renew or close a code"]]],
+  ["Access Codes", [["View the code of each", "coordinator"], ["Renew or close a code"]]],
   ["Student Groups", [["Create group accounts", "when needed"], ["Assign or change", "adviser"], ["Reopen a completed", "group"]]],
   ["Program Coordinators", [["Assign one or more", "coordinators per program"], "Remove a coordinator"]],
   ["Requests", [["Decide change-of-adviser", "requests (programs", "without coordinator)"]]],

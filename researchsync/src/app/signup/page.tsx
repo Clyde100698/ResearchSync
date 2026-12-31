@@ -96,7 +96,7 @@ export default function SignupPage() {
                 <CheckCircle2 size={14} className="mt-px shrink-0" />
                 <span>
                   {codeInfo.program_name} ({codeInfo.program_code}) · {codeInfo.college_name}
-                  <span className="block font-medium">{codeInfo.coordinator_name ? `Class of ${codeInfo.coordinator_name}` : "General code of the program"}</span>
+                  <span className="block font-medium">Class of {codeInfo.coordinator_name}</span>
                 </span>
               </div>
             ) : codeError ? (

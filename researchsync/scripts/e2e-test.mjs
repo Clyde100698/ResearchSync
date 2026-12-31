@@ -43,9 +43,11 @@ const activeAdviser = async () =>
 const { data: bsit } = await staff.c.from("programs").select("id").eq("department_id", dept).eq("code", "BSIT").single();
 const setCoord = (who, user, on) => who.c.rpc("set_program_coordinator", { p_program: bsit.id, p_user: user, p_on: on });
 const { data: pcNow } = await staff.c.from("program_coordinators").select("user_id").eq("program_id", bsit.id);
-for (const p of pcNow ?? []) if (p.user_id !== coord.id) await setCoord(staff, p.user_id, false);
+// only the test accounts are reset; real coordinators of BSIT are left alone
+for (const p of pcNow ?? []) if (p.user_id === adv.id || p.user_id === adv2.id) await setCoord(staff, p.user_id, false);
 const appoint = await setCoord(staff, coord.id, true);
 ok(!appoint.error, "Department staff makes an adviser the BSIT program coordinator", appoint.error?.message);
+await staff.c.from("profiles").update({ class_coordinator: coord.id }).eq("id", stu.id); // the test group is in Ana's class
 const roAppoint = await setCoord(ro, adv.id, true);
 ok(!!roAppoint.error, "Research Office does not appoint coordinators (the staff does)");
 const notCoord = await setCoord(coord, adv.id, true);
@@ -211,13 +213,18 @@ const second = await setCoord(staff, adv2.id, true);
 const { data: pcList } = await staff.c.from("program_coordinators").select("user_id").eq("program_id", bsit.id);
 ok(!second.error && pcList?.length === 2, "A program can have two coordinators", second.error?.message ?? `${pcList?.length} coordinators`);
 const { data: seesReqs } = await adv2.c.from("adviser_requests").select("id").eq("student_id", stu.id);
-ok(seesReqs?.length >= 2, "New program coordinator sees the program's request history (carried over)", `${seesReqs?.length} requests`);
+ok((seesReqs ?? []).length === 0, "A second coordinator of the program does not see another coordinator's class", `${seesReqs?.length} requests`);
+await staff.c.from("profiles").update({ class_coordinator: adv2.id }).eq("id", stu.id);
+const { data: seesNow } = await adv2.c.from("adviser_requests").select("id").eq("student_id", stu.id);
+ok(seesNow?.length >= 2, "Coordinator who receives a group sees its request history (carried over)", `${seesNow?.length} requests`);
+await staff.c.from("profiles").update({ class_coordinator: coord.id }).eq("id", stu.id);
 const drop = await setCoord(staff, coord.id, false);
 const roleOf = async (id) => (await staff.c.from("profiles").select("role").eq("id", id).single()).data?.role;
 ok(!drop.error && (await roleOf(coord.id)) === "adviser", "Removed coordinator goes back to being a regular adviser", drop.error?.message);
 const { data: oldCoordSees } = await coord.c.from("adviser_requests").select("id").eq("student_id", stu.id).eq("kind", "change");
 ok(oldCoordSees?.length === 0, "Removed coordinator no longer oversees the program's groups");
-await setCoord(staff, coord.id, true); // restore: Ana coordinates BSIT alone
+await setCoord(staff, coord.id, true); // restore: Ana coordinates BSIT
+await staff.c.from("profiles").update({ class_coordinator: coord.id }).eq("id", stu.id);
 await setCoord(staff, adv2.id, false);
 ok((await roleOf(adv2.id)) === "adviser" && (await roleOf(coord.id)) === "coordinator", "Hand-over back: roles restored");
 
@@ -250,7 +257,7 @@ ok(nextYear[0]?.title === title2 && nextYear[0].score >= 0.85, "Next groups' AI 
 const reopen = await staff.c.rpc("reopen_group", { p_student: stu.id, p_reason: "Marked by mistake (test)" });
 ok(!reopen.error, "Staff can reopen a group marked by mistake", reopen.error?.message);
 
-// 9b. Class access codes (one general code per program + one per coordinator) -------------
+// 9b. Class access codes (one per coordinator) ----------------------------------------------
 const anon = createClient(URL, KEY, { auth: { persistSession: false } });
 const admin = createClient(URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 const { data: stuCodes } = await stu.c.from("access_codes").select("code");
@@ -260,10 +267,10 @@ ok((advCodes ?? []).length === 0, "An adviser who is not a coordinator cannot se
 const { data: coordCodes } = await coord.c.from("access_codes").select("id,code,coordinator_id").eq("program_id", bsit.id);
 const classCode = coordCodes?.find((c) => c.coordinator_id === coord.id);
 ok(coordCodes?.length === 1 && !!classCode, "Coordinator sees only the access code of their own class", `${coordCodes?.length} codes`);
-const { data: general } = await staff.c.from("access_codes").select("id,code").eq("program_id", bsit.id).is("coordinator_id", null).single();
-ok(!!general?.code, "Department staff sees the program's general code");
+const { data: staffCodes } = await staff.c.from("access_codes").select("id,code,coordinator_id").eq("program_id", bsit.id);
+ok(staffCodes?.some((c) => c.coordinator_id === coord.id) && staffCodes.every((c) => !!c.coordinator_id), "Department staff sees the code of each coordinator (no general code)", `${staffCodes?.length} codes`);
 ok(!!(await stu.c.rpc("regenerate_access_code", { p_code: classCode?.id })).error, "A student group cannot make a new access code");
-ok(!!(await ro.c.rpc("regenerate_access_code", { p_code: general?.id })).error, "The RDEC does not hand out access codes (the college does)");
+ok(!!(await ro.c.rpc("regenerate_access_code", { p_code: classCode?.id })).error, "The RDEC does not hand out access codes (the college does)");
 ok(!!(await adv2.c.rpc("regenerate_access_code", { p_code: classCode?.id })).error, "Another adviser cannot renew a coordinator's access code");
 const regen = await coord.c.rpc("regenerate_access_code", { p_code: classCode?.id });
 ok(!regen.error && regen.data && regen.data !== classCode?.code, "Coordinator makes a new access code for their class", regen.error?.message);
@@ -271,8 +278,7 @@ const code = regen.data;
 ok(((await anon.rpc("check_access_code", { p_code: classCode?.code })).data ?? []).length === 0, "The old access code stops working");
 const { data: info } = await anon.rpc("check_access_code", { p_code: `${code.slice(0, 4)}-${code.slice(4).toLowerCase()}` });
 ok(info?.[0]?.program_code === "BSIT" && !!info[0].coordinator_name, "Sign-up page shows the program and coordinator of a code (dash and lower case accepted)", `${info?.[0]?.program_code} · ${info?.[0]?.coordinator_name}`);
-const regenGen = await staff.c.rpc("regenerate_access_code", { p_code: general?.id });
-ok(!regenGen.error && regenGen.data !== general?.code, "Department staff makes a new general code", regenGen.error?.message);
+
 
 const { data: otherDept } = await admin.from("departments").select("id").neq("id", dept).limit(1).single();
 const made = [];
@@ -299,9 +305,6 @@ const classGrp = await signUp({ access_code: code, department_id: otherDept.id, 
 const cp = classGrp.data?.user ? await profOf(classGrp.data.user.id) : null;
 ok(cp?.role === "student" && cp.department_id === dept && cp.program === "BSIT" && cp.class_coordinator === coord.id,
   "Sign-up with a coordinator's code places the group in that college, program, and class, whatever it claims", classGrp.error?.message ?? `${cp?.program}`);
-const genGrp = await signUp({ access_code: regenGen.data });
-const gp = genGrp.data?.user ? await profOf(genGrp.data.user.id) : null;
-ok(gp?.program === "BSIT" && gp.class_coordinator === null, "Sign-up with the general code puts the group under all coordinators of the program", genGrp.error?.message);
 ok(!!(await signUp({ department_id: dept, program: "BSIT" })).error, "Sign-up without an access code is refused");
 ok(!!(await signUp({ access_code: "ZZZZZZZZ" })).error, "Sign-up with a wrong access code is refused");
 const off = await coord.c.rpc("set_access_code_active", { p_code: classCode?.id, p_on: false });
@@ -310,12 +313,14 @@ ok(!!(await signUp({ access_code: code })).error, "A turned-off access code is r
 await coord.c.rpc("set_access_code_active", { p_code: classCode?.id, p_on: true });
 
 // per-class oversight with two coordinators on one program
-const cg = classGrp.data?.user?.id, gg = genGrp.data?.user?.id;
+const cg = classGrp.data?.user?.id;
 await setCoord(staff, adv2.id, true);
 const mine = async (who) => new Set(((await who.c.rpc("my_coordinated_students")).data ?? []).map(String));
 let a1 = await mine(coord), a2 = await mine(adv2);
 ok(a1.has(cg) && !a2.has(cg), "Only the class's coordinator oversees a group that used their code");
-ok(a1.has(gg) && a2.has(gg), "Groups that used the general code are overseen by all coordinators of the program");
+const free = await staffMade("student", "BSIT");
+const fg = free.data?.user?.id;
+ok(!a1.has(fg) && !a2.has(fg), "A group in no class is not seen by any coordinator (handled by the staff)");
 const { data: adv2Code } = await adv2.c.from("access_codes").select("code").eq("program_id", bsit.id).eq("coordinator_id", adv2.id).maybeSingle();
 ok(!!adv2Code?.code, "A newly assigned coordinator gets their own access code");
 const codeGrp = await as(classGrp.email);
@@ -328,7 +333,7 @@ ok(!moveCls.error && a2.has(cg) && !a1.has(cg), "Department staff moves a group 
 ok(!!(await staff.c.from("profiles").update({ class_coordinator: stu.id }).eq("id", cg)).error, "A group's class must belong to a coordinator of its program");
 await setCoord(staff, adv2.id, false);
 a1 = await mine(coord);
-ok(a1.has(cg) && (await profOf(cg))?.class_coordinator === null, "When a coordinator is removed, their class passes to the program's other coordinators");
+ok(!a1.has(cg) && (await profOf(cg))?.class_coordinator === null, "When a coordinator is removed, their groups go back to the staff to be placed in another class");
 for (const id of made) await admin.auth.admin.deleteUser(id);
 
 // a temporary second program to move the group to

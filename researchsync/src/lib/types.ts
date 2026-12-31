@@ -25,7 +25,7 @@ export interface Profile {
   department_id: string | null;
   id_number: string | null;
   program: string | null;
-  /** Coordinator whose class the group joined (by access code); null = overseen by all coordinators of the program. */
+  /** Coordinator whose class the group joined (by access code); null = in no class, handled by the department staff. */
   class_coordinator: string | null;
   is_active: boolean;
   advising_active: boolean;

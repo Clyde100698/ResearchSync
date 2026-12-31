@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useSession } from "@/components/SessionProvider";
 
 /**
- * IDs of the student groups the signed-in coordinator oversees: the groups of their own class
- * (signed up with their access code) plus groups of their programs that are in no coordinator's class.
+ * IDs of the student groups the signed-in coordinator oversees: only the groups of their own class
+ * (signed up with their access code, or placed there by the department staff).
  * null while loading; always null for other roles.
  */
 export function useMyGroups(): Set<string> | null {

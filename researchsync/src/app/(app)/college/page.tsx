@@ -329,7 +329,7 @@ function CoordinatorsTab({ isStaff, dir, pcs, deptPrograms, students, reload }: 
 // ------------------------------------------------------------------ access codes
 type AccessCode = { id: string; program_id: string; coordinator_id: string | null; code: string; active: boolean; updated_at: string };
 
-function AccessCodesTab({ isStaff, deptPrograms, dir, pcs }: Ctx) {
+function AccessCodesTab({ isStaff, deptPrograms, dir }: Ctx) {
   const { supabase, profile } = useSession();
   const [codes, setCodes] = useState<AccessCode[] | null>(null);
   const [error, setError] = useState("");
@@ -357,17 +357,14 @@ function AccessCodesTab({ isStaff, deptPrograms, dir, pcs }: Ctx) {
   const pretty = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`;
   // staff: every program of the college; coordinator: only programs where they have a code
   const programsShown = deptPrograms.filter((p) => isStaff || codes?.some((c) => c.program_id === p.id));
-  const label = (c: AccessCode) => (c.coordinator_id ? (c.coordinator_id === profile.id ? "Your class" : `${name(c.coordinator_id)}’s class`) : "General code");
-  const hint = (c: AccessCode) =>
-    c.coordinator_id ? "Groups that use it are overseen only by this coordinator."
-      : pcs.some((x) => x.program_id === c.program_id) ? "Groups that use it are overseen by all coordinators of the program."
-      : "The program has no coordinator yet: groups that use it are handled by the department staff.";
+  const label = (c: AccessCode) => (c.coordinator_id === profile.id ? "Your class" : `${name(c.coordinator_id ?? "")}’s class`);
+  const hint = () => "Only this coordinator sees the groups that sign up with it.";
 
   return (
     <>
       <p className="mb-3 text-sm text-gray-500">
         {isStaff
-          ? "Each coordinator has a code for their own class, and each program has a general code. Student groups enter a code when they sign up; it places them in the right college, program, and class, so they cannot pick the wrong one."
+          ? "Each coordinator has their own code. A student group enters its coordinator's code when it signs up; the code places it in the right college, program, and class, and only that coordinator sees it. A program gets codes when you assign coordinators to it."
           : "Give your code to your class. Groups that sign up with it join your class: you oversee them and decide their requests."}{" "}
         Make a new code if a code is shared outside the class (the old code stops working), or close sign-up when the class is complete.
       </p>
@@ -382,10 +379,13 @@ function AccessCodesTab({ isStaff, deptPrograms, dir, pcs }: Ctx) {
                 <span className="chip bg-primary-soft text-primary">{p.code}</span>
                 <span className="flex-1 truncate text-sm font-semibold" title={p.name}>{p.name}</span>
               </div>
+              {!codes.some((c) => c.program_id === p.id) && (
+                <p className="text-sm font-semibold text-amber-700">No coordinator yet. Assign one in Program coordinators to get a code for this program.</p>
+              )}
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {codes
                   .filter((c) => c.program_id === p.id)
-                  .sort((x, y) => (x.coordinator_id ? 1 : 0) - (y.coordinator_id ? 1 : 0) || label(x).localeCompare(label(y)))
+                  .sort((x, y) => label(x).localeCompare(label(y)))
                   .map((c) => (
                     <div key={c.id} className="rounded-lg border border-gray-200 p-3">
                       <p className="mb-1.5 text-xs font-bold text-gray-700">{label(c)}</p>
@@ -404,7 +404,7 @@ function AccessCodesTab({ isStaff, deptPrograms, dir, pcs }: Ctx) {
                           <RotateCcw size={13} /> New code
                         </button>
                       </div>
-                      <p className="mt-1.5 text-[11px] text-mute">{hint(c)} Changed {timeAgo(c.updated_at)}.</p>
+                      <p className="mt-1.5 text-[11px] text-mute">{hint()} Changed {timeAgo(c.updated_at)}.</p>
                     </div>
                   ))}
               </div>
@@ -522,11 +522,11 @@ function StudentsTab({ isStaff, dir, students, advs, reqs, titleCounts, reload, 
                       <p className="font-semibold">{s.program ?? "—"}</p>
                       {isStaff && !s.completed_at ? (
                         <select className="input mt-1 py-1 text-xs" value={s.class_coordinator ?? ""} onChange={(e) => moveClass(s, e.target.value)} aria-label={`Coordinator of ${s.full_name}`}>
-                          <option value="">All coordinators of {s.program}</option>
+                          <option value="">No class (handled by staff)</option>
                           {coordsOf(s.program).map((id) => <option key={id} value={id}>{name(id)}&rsquo;s class</option>)}
                         </select>
                       ) : (
-                        <p className="text-mute">{s.class_coordinator && coordsOf(s.program).includes(s.class_coordinator) ? `${name(s.class_coordinator)}’s class` : "All coordinators"}</p>
+                        <p className="text-mute">{s.class_coordinator && coordsOf(s.program).includes(s.class_coordinator) ? `${name(s.class_coordinator)}’s class` : "No class (staff)"}</p>
                       )}
                     </td>
                     <td className="p-3 text-xs">
