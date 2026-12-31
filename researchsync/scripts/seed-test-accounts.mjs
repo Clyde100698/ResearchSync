@@ -22,6 +22,7 @@ for (const a of accounts) {
     console.log(`exists   ${a.email} (${existing.role})`);
     continue;
   }
+  await admin.from("pending_accounts").upsert({ email: a.email, role: a.role, department_id: ccs.id, program: a.program });
   const { data, error } = await admin.auth.admin.createUser({
     email: a.email,
     password: "Test1234!",

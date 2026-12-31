@@ -282,6 +282,18 @@ const signUp = async (meta) => {
   if (r.data?.user) made.push(r.data.user.id);
   return { ...r, email };
 };
+const staffMade = async (role, program) => {
+  const email = `e2e-made-${role}-${Date.now()}@researchsync.test`;
+  await admin.from("pending_accounts").upsert({ email, role, department_id: dept, program });
+  const r = await admin.auth.admin.createUser({ email, password: PASS, email_confirm: true, app_metadata: { role }, user_metadata: { first_name: "Made", last_name: "ByStaff" } });
+  if (r.data?.user) made.push(r.data.user.id);
+  return r;
+};
+for (const [role, program] of [["adviser", "Instructor I"], ["student", "BSIT"], ["staff", null]]) {
+  const r = await staffMade(role, program);
+  const p = r.data?.user ? (await admin.from("profiles").select("role,department_id").eq("id", r.data.user.id).single()).data : null;
+  ok(p?.role === role && p.department_id === dept, `Account made by the staff or RDEC gets its role without an access code (${role})`, r.error?.message ?? p?.role);
+}
 const profOf = async (id) => (await admin.from("profiles").select("role,department_id,program,class_coordinator").eq("id", id).single()).data;
 const classGrp = await signUp({ access_code: code, department_id: otherDept.id, program: "BSCRIM" });
 const cp = classGrp.data?.user ? await profOf(classGrp.data.user.id) : null;

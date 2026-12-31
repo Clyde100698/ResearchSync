@@ -50,8 +50,12 @@ export async function createAccount(input: {
     if (!department_id) return { error: "Choose the college." };
 
     const admin = createAdminClient();
+    const email = input.email.trim().toLowerCase();
+    // the sign-up trigger reads the role, college and program from here (users cannot write to it)
+    const { error: pendError } = await admin.from("pending_accounts").upsert({ email, role, department_id, program: input.program.trim() || null });
+    if (pendError) return { error: pendError.message };
     const { data: created, error } = await admin.auth.admin.createUser({
-      email: input.email.trim(),
+      email,
       password: input.password,
       email_confirm: true,
       app_metadata: { role }, // read by handle_new_user; users cannot set app_metadata themselves
@@ -64,13 +68,11 @@ export async function createAccount(input: {
         group_members: role === "student" ? (input.group_members ?? []).map((m) => m.trim()).filter(Boolean).slice(0, 10) : [],
       },
     });
-    if (error) return { error: error.message };
-
-    // The sign-up trigger creates the profile as a student; set the real role.
-    if (role !== "student") {
-      const { error: roleError } = await admin.from("profiles").update({ role }).eq("id", created.user.id);
-      if (roleError) return { error: roleError.message };
+    if (error) {
+      await admin.from("pending_accounts").delete().eq("email", email);
+      return { error: error.message };
     }
+    if (!created.user) return { error: "The account was not created." };
     return {};
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Failed" };
