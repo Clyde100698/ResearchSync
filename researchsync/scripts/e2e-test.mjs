@@ -306,8 +306,8 @@ ok(a1.has(cg) && !a2.has(cg), "Only the class's coordinator oversees a group tha
 ok(a1.has(gg) && a2.has(gg), "Groups that used the general code are overseen by all coordinators of the program");
 const { data: adv2Code } = await adv2.c.from("access_codes").select("code").eq("program_id", bsit.id).eq("coordinator_id", adv2.id).maybeSingle();
 ok(!!adv2Code?.code, "A newly assigned coordinator gets their own access code");
-const grp = await as(classGrp.email);
-await grp.c.from("profiles").update({ class_coordinator: adv2.id, program: "BSIS" }).eq("id", cg);
+const codeGrp = await as(classGrp.email);
+await codeGrp.c.from("profiles").update({ class_coordinator: adv2.id, program: "BSIS" }).eq("id", cg);
 const self = await profOf(cg);
 ok(self?.class_coordinator === coord.id && self.program === "BSIT", "A group cannot move itself to another class or program");
 const moveCls = await staff.c.from("profiles").update({ class_coordinator: adv2.id }).eq("id", cg).select("class_coordinator").single();
@@ -319,11 +319,14 @@ a1 = await mine(coord);
 ok(a1.has(cg) && (await profOf(cg))?.class_coordinator === null, "When a coordinator is removed, their class passes to the program's other coordinators");
 for (const id of made) await admin.auth.admin.deleteUser(id);
 
-const { data: progs } = await admin.from("programs").select("code").eq("department_id", dept).neq("code", "BSIT").limit(1);
-const other = progs?.[0]?.code;
+// a temporary second program to move the group to
+const other = "E2E-TMP";
+await admin.from("programs").delete().eq("department_id", dept).eq("code", other);
+await admin.from("programs").insert({ department_id: dept, code: other, name: "Temporary program (e2e test)" });
 const move = await staff.c.from("profiles").update({ program: other }).eq("id", stu.id).select("program").single();
 ok(!move.error && move.data?.program === other, "Department staff can move a group to another program of the college", move.error?.message);
 await staff.c.from("profiles").update({ program: "BSIT" }).eq("id", stu.id);
+await admin.from("programs").delete().eq("department_id", dept).eq("code", other);
 
 // 10. Abstract view + activity log --------------------------------------------
 await stu.c.rpc("log_abstract_view", { p_title: dup[0].id });
