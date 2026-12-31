@@ -211,9 +211,9 @@ ok(!!badProg.error, "A student group must stay under a program of its college", 
 // 8. Program coordinators: two on one program, then hand-over ---------------------
 const second = await setCoord(staff, adv2.id, true);
 const { data: pcList } = await staff.c.from("program_coordinators").select("user_id").eq("program_id", bsit.id);
-ok(!second.error && pcList?.length === 2, "A program can have two coordinators", second.error?.message ?? `${pcList?.length} coordinators`);
-const { data: seesReqs } = await adv2.c.from("adviser_requests").select("id").eq("student_id", stu.id);
-ok((seesReqs ?? []).length === 0, "A second coordinator of the program does not see another coordinator's class", `${seesReqs?.length} requests`);
+ok(!second.error && pcList?.some((p) => p.user_id === coord.id) && pcList.some((p) => p.user_id === adv2.id), "A program can have two coordinators", second.error?.message ?? `${pcList?.length} coordinators`);
+const adv2Groups = new Set(((await adv2.c.rpc("my_coordinated_students")).data ?? []).map(String));
+ok(!adv2Groups.has(stu.id), "A second coordinator of the program does not oversee another coordinator's class");
 await staff.c.from("profiles").update({ class_coordinator: adv2.id }).eq("id", stu.id);
 const { data: seesNow } = await adv2.c.from("adviser_requests").select("id").eq("student_id", stu.id);
 ok(seesNow?.length >= 2, "Coordinator who receives a group sees its request history (carried over)", `${seesNow?.length} requests`);

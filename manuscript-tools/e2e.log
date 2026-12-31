@@ -45,16 +45,17 @@ PASS  Student requests a change of adviser
 PASS  A regular adviser cannot decide change requests
 PASS  Coordinator must give a reason when declining
 PASS  Coordinator approves the change of adviser
-PASS  Titles carried over to the new adviser  — 12 title(s)
+PASS  Titles carried over to the new adviser  — 14 title(s)
 PASS  Previous adviser no longer sees the group's titles
 PASS  Advisee limit is enforced  — Dr. Maria Santos already has 0 of 0 advisees (limit reached)
 PASS  Coordinator changes the adviser directly (with carry over)
 PASS  Approved title carried back to the first adviser
-PASS  Adviser directory shows loads and limits  — 3 advisers
+PASS  Adviser directory shows loads and limits  — 4 advisers
 PASS  Student sees only the advisers of their own college
 PASS  A student group must stay under a program of its college
-PASS  A program can have two coordinators  — 2 coordinators
-PASS  New program coordinator sees the program's request history (carried over)  — 23 requests
+PASS  A program can have two coordinators  — 3 coordinators
+PASS  A second coordinator of the program does not oversee another coordinator's class
+PASS  Coordinator who receives a group sees its request history (carried over)  — 27 requests
 PASS  Removed coordinator goes back to being a regular adviser
 PASS  Removed coordinator no longer oversees the program's groups
 PASS  Hand-over back: roles restored
@@ -72,30 +73,28 @@ PASS  Staff can reopen a group marked by mistake
 PASS  Student groups cannot see access codes
 PASS  An adviser who is not a coordinator cannot see access codes
 PASS  Coordinator sees only the access code of their own class  — 1 codes
-PASS  Department staff sees the program's general code
+PASS  Department staff sees the code of each coordinator (no general code)  — 2 codes
 PASS  A student group cannot make a new access code
 PASS  The RDEC does not hand out access codes (the college does)
 PASS  Another adviser cannot renew a coordinator's access code
 PASS  Coordinator makes a new access code for their class
 PASS  The old access code stops working
 PASS  Sign-up page shows the program and coordinator of a code (dash and lower case accepted)  — BSIT · Prof. Ana Reyes
-PASS  Department staff makes a new general code
 PASS  Account made by the staff or RDEC gets its role without an access code (adviser)  — adviser
 PASS  Account made by the staff or RDEC gets its role without an access code (student)  — student
 PASS  Account made by the staff or RDEC gets its role without an access code (staff)  — staff
 PASS  Sign-up with a coordinator's code places the group in that college, program, and class, whatever it claims  — BSIT
-PASS  Sign-up with the general code puts the group under all coordinators of the program
 PASS  Sign-up without an access code is refused
 PASS  Sign-up with a wrong access code is refused
 PASS  Coordinator closes sign-up for their class
 PASS  A turned-off access code is refused
 PASS  Only the class's coordinator oversees a group that used their code
-PASS  Groups that used the general code are overseen by all coordinators of the program
+PASS  A group in no class is not seen by any coordinator (handled by the staff)
 PASS  A newly assigned coordinator gets their own access code
 PASS  A group cannot move itself to another class or program
 PASS  Department staff moves a group to another coordinator's class
 PASS  A group's class must belong to a coordinator of its program
-PASS  When a coordinator is removed, their class passes to the program's other coordinators
+PASS  When a coordinator is removed, their groups go back to the staff to be placed in another class
 PASS  Department staff can move a group to another program of the college
 PASS  Student's activity log contains "title_checked"
 PASS  Student's activity log contains "proposal_submitted"
@@ -113,6 +112,6 @@ PASS  Student's activity log contains "adviser_changed"
 PASS  Student's activity log contains "group_completed"
 PASS  Student's activity log contains "group_reopened"
 PASS  Student's activity log contains "program_changed"
-PASS  Adviser sees the advisee's activity  — 69 entries
+PASS  Adviser sees the advisee's activity  — 81 entries
 
 All checks passed.
