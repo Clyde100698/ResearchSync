@@ -118,7 +118,7 @@ function figure(title, what, img, credit) {
 const log = fs.existsSync(LOG) ? fs.readFileSync(LOG, "utf8") : "";
 const results = [...log.matchAll(/^(PASS|FAIL)\s+(.+?)(?:\s+—\s+(.*))?$/gm)].map((m) => ({ ok: m[1] === "PASS", label: m[2].trim(), extra: m[3] || "" }));
 const CATS = [
-  ["Class access codes and group registration", /access code|sign-up|move itself|move a group|class's coordinator|another coordinator's class|class must belong|class passes|in no class|go back to the staff|receives a group/i],
+  ["Class access codes and group registration", /access code|code of each coordinator|sign-up|move itself|move a group|class's coordinator|another coordinator's class|class must belong|class passes|in no class|go back to the staff|receives a group/i],
   ["Role-based access control and separation of duties", /cannot raise|own role|insert advisements|cannot change adviser limits|cannot edit advisers|cannot assign advisers|cannot approve|pretending|cannot decide change|cannot mark itself|cannot complete someone|advisers of their own college|stay under a program/i],
   ["Research repository and data bank import", /imports titles|does not encode titles|oversees but does not encode|Repository has|blocked from adding/i],
   ["AI-assisted title checking", /Near-copy|Reworded|Unrelated title|Title check is recorded|AI check now finds/i],
