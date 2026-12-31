@@ -45,7 +45,7 @@ PASS  Student requests a change of adviser
 PASS  A regular adviser cannot decide change requests
 PASS  Coordinator must give a reason when declining
 PASS  Coordinator approves the change of adviser
-PASS  Titles carried over to the new adviser  — 11 title(s)
+PASS  Titles carried over to the new adviser  — 12 title(s)
 PASS  Previous adviser no longer sees the group's titles
 PASS  Advisee limit is enforced  — Dr. Maria Santos already has 0 of 0 advisees (limit reached)
 PASS  Coordinator changes the adviser directly (with carry over)
@@ -54,7 +54,7 @@ PASS  Adviser directory shows loads and limits  — 3 advisers
 PASS  Student sees only the advisers of their own college
 PASS  A student group must stay under a program of its college
 PASS  A program can have two coordinators  — 2 coordinators
-PASS  New program coordinator sees the program's request history (carried over)  — 21 requests
+PASS  New program coordinator sees the program's request history (carried over)  — 23 requests
 PASS  Removed coordinator goes back to being a regular adviser
 PASS  Removed coordinator no longer oversees the program's groups
 PASS  Hand-over back: roles restored
@@ -80,6 +80,9 @@ PASS  Coordinator makes a new access code for their class
 PASS  The old access code stops working
 PASS  Sign-up page shows the program and coordinator of a code (dash and lower case accepted)  — BSIT · Prof. Ana Reyes
 PASS  Department staff makes a new general code
+PASS  Account made by the staff or RDEC gets its role without an access code (adviser)  — adviser
+PASS  Account made by the staff or RDEC gets its role without an access code (student)  — student
+PASS  Account made by the staff or RDEC gets its role without an access code (staff)  — staff
 PASS  Sign-up with a coordinator's code places the group in that college, program, and class, whatever it claims  — BSIT
 PASS  Sign-up with the general code puts the group under all coordinators of the program
 PASS  Sign-up without an access code is refused
@@ -110,6 +113,6 @@ PASS  Student's activity log contains "adviser_changed"
 PASS  Student's activity log contains "group_completed"
 PASS  Student's activity log contains "group_reopened"
 PASS  Student's activity log contains "program_changed"
-PASS  Adviser sees the advisee's activity  — 63 entries
+PASS  Adviser sees the advisee's activity  — 69 entries
 
 All checks passed.
