@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AuthFrame } from "@/components/AuthFrame";
 
@@ -12,6 +12,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("e") === "deactivated")
+      setError("This account is deactivated. Ask your department staff (or the RDEC, for staff accounts) to reactivate it.");
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

@@ -37,6 +37,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (user && isPublic) {
+    // a deactivated account is signed out here, so it can reach the login page again
+    const { data: me } = await supabase.from("profiles").select("is_active").eq("id", user.id).maybeSingle();
+    if (me && !me.is_active) {
+      await supabase.auth.signOut();
+      return response;
+    }
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);
