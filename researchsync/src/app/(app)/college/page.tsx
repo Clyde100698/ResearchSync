@@ -2,7 +2,7 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowRightLeft, Check, KeyRound, RotateCcw, Search, ShieldCheck, UserMinus, UserPlus, X } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, Check, Copy, KeyRound, RotateCcw, Search, ShieldCheck, UserMinus, UserPlus, X } from "lucide-react";
 import { useSession } from "@/components/SessionProvider";
 import { AnswerModal, AssignAdviserModal, DecideChangeModal } from "@/components/RequestModals";
 import { MembersInput, cleanMembers, type Member } from "@/components/Group";
@@ -10,9 +10,10 @@ import { NameFields } from "@/components/NameFields";
 import { Avatar, Empty, ErrorNote, LoadBar, Modal, PageHeader, RequestChip, Spinner, fmtDate, timeAgo } from "@/components/ui";
 import { createAccount, resetPassword } from "@/app/actions/admin";
 import { useMyPrograms } from "@/lib/useMyPrograms";
+import { useMyGroups } from "@/lib/useMyGroups";
 import type { Advisement, AdviserRequest, DirectoryEntry, Profile, ProgramCoordinator } from "@/lib/types";
 
-type Tab = "advisers" | "students" | "requests" | "coordinators";
+type Tab = "advisers" | "students" | "requests" | "coordinators" | "codes";
 
 export default function CollegePage() {
   return (
@@ -25,6 +26,7 @@ export default function CollegePage() {
 function College() {
   const { profile, supabase, departments, programs, people, loadPeople } = useSession();
   const myPrograms = useMyPrograms();
+  const myGroups = useMyGroups();
   const params = useSearchParams();
   const router = useRouter();
   const isStaff = profile.role === "staff";
@@ -88,13 +90,14 @@ function College() {
     router.replace(`/college?${sp.toString()}`);
   };
   const pendingCount = reqs.filter((r) => r.status === "pending").length;
-  // a coordinator oversees only the groups of their programs
-  const visibleStudents = isStaff ? students : students.filter((s) => s.program && myPrograms?.includes(s.program));
+  // a coordinator oversees the groups of their own class (and groups of their programs in no coordinator's class)
+  const visibleStudents = isStaff ? students : students.filter((s) => myGroups?.has(s.id));
   const TABS: { key: Tab; label: string; count?: number }[] = [
     { key: "advisers", label: "Advisers", count: dir?.length },
     { key: "students", label: isStaff ? "Student groups" : "My programs' groups", count: visibleStudents.filter((s) => !s.completed_at).length },
     { key: "requests", label: "Requests", count: pendingCount },
     { key: "coordinators", label: "Program coordinators", count: deptPrograms.filter((p) => !pcs.some((c) => c.program_id === p.id)).length || undefined },
+    { key: "codes", label: "Access codes" },
   ];
   const ctx = { dept, isStaff, dir: dir ?? [], students: visibleStudents, advs, reqs, titleCounts, reload: load, people, pcs, deptPrograms };
 
@@ -122,7 +125,7 @@ function College() {
           </button>
         ))}
       </div>
-      {!dir ? <Spinner /> : tab === "advisers" ? <AdvisersTab {...ctx} /> : tab === "students" ? <StudentsTab {...ctx} /> : tab === "coordinators" ? <CoordinatorsTab {...ctx} /> : <RequestsTab {...ctx} />}
+      {!dir ? <Spinner /> : tab === "advisers" ? <AdvisersTab {...ctx} /> : tab === "students" ? <StudentsTab {...ctx} /> : tab === "coordinators" ? <CoordinatorsTab {...ctx} /> : tab === "codes" ? <AccessCodesTab {...ctx} /> : <RequestsTab {...ctx} />}
     </>
   );
 }
@@ -323,6 +326,105 @@ function CoordinatorsTab({ isStaff, dir, pcs, deptPrograms, students, reload }: 
   );
 }
 
+// ------------------------------------------------------------------ access codes
+type AccessCode = { id: string; program_id: string; coordinator_id: string | null; code: string; active: boolean; updated_at: string };
+
+function AccessCodesTab({ isStaff, deptPrograms, dir, pcs }: Ctx) {
+  const { supabase, profile } = useSession();
+  const [codes, setCodes] = useState<AccessCode[] | null>(null);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState("");
+  const [confirm, setConfirm] = useState<{ id: string; label: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const name = (id: string) => dir.find((d) => d.id === id)?.full_name ?? "Coordinator";
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from("access_codes").select("id,program_id,coordinator_id,code,active,updated_at");
+    if (error) setError(error.message);
+    setCodes((data ?? []) as AccessCode[]);
+  }, [supabase]);
+  useEffect(() => { load(); }, [load]);
+
+  async function run(fn: () => PromiseLike<{ error: { message: string } | null }>) {
+    setError("");
+    setBusy(true);
+    const { error } = await fn();
+    setBusy(false);
+    if (error) setError(error.message);
+    load();
+  }
+  const copy = (code: string) => navigator.clipboard.writeText(code).then(() => { setCopied(code); setTimeout(() => setCopied(""), 1500); });
+  const pretty = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`;
+  // staff: every program of the college; coordinator: only programs where they have a code
+  const programsShown = deptPrograms.filter((p) => isStaff || codes?.some((c) => c.program_id === p.id));
+  const label = (c: AccessCode) => (c.coordinator_id ? (c.coordinator_id === profile.id ? "Your class" : `${name(c.coordinator_id)}’s class`) : "General code");
+  const hint = (c: AccessCode) =>
+    c.coordinator_id ? "Groups that use it are overseen only by this coordinator."
+      : pcs.some((x) => x.program_id === c.program_id) ? "Groups that use it are overseen by all coordinators of the program."
+      : "The program has no coordinator yet: groups that use it are handled by the department staff.";
+
+  return (
+    <>
+      <p className="mb-3 text-sm text-gray-500">
+        {isStaff
+          ? "Each coordinator has a code for their own class, and each program has a general code. Student groups enter a code when they sign up; it places them in the right college, program, and class, so they cannot pick the wrong one."
+          : "Give your code to your class. Groups that sign up with it join your class: you oversee them and decide their requests."}{" "}
+        Make a new code if a code is shared outside the class (the old code stops working), or close sign-up when the class is complete.
+      </p>
+      <ErrorNote>{error}</ErrorNote>
+      {!codes ? <Spinner /> : programsShown.length === 0 ? (
+        <Empty icon={<KeyRound size={22} />} title="No access codes" text="You get a code when the department staff makes you a coordinator of a program." />
+      ) : (
+        <div className="space-y-4">
+          {programsShown.map((p) => (
+            <div key={p.id} className="card p-4">
+              <div className="mb-3 flex items-center gap-2">
+                <span className="chip bg-primary-soft text-primary">{p.code}</span>
+                <span className="flex-1 truncate text-sm font-semibold" title={p.name}>{p.name}</span>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {codes
+                  .filter((c) => c.program_id === p.id)
+                  .sort((x, y) => (x.coordinator_id ? 1 : 0) - (y.coordinator_id ? 1 : 0) || label(x).localeCompare(label(y)))
+                  .map((c) => (
+                    <div key={c.id} className="rounded-lg border border-gray-200 p-3">
+                      <p className="mb-1.5 text-xs font-bold text-gray-700">{label(c)}</p>
+                      <div className="flex items-center gap-2">
+                        <code className={`flex-1 rounded-lg border px-2 py-1.5 text-center font-mono text-lg font-bold tracking-[0.18em] ${c.active ? "border-primary/30 bg-primary-soft text-primary" : "border-gray-200 bg-gray-50 text-gray-400 line-through"}`}>
+                          {pretty(c.code)}
+                        </code>
+                        <button className="btn btn-ghost btn-sm" onClick={() => copy(c.code)} aria-label={`Copy ${label(c)} code of ${p.code}`}>
+                          {copied === c.code ? <Check size={14} /> : <Copy size={14} />}
+                        </button>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <Toggle on={c.active} labels={["Sign-up open", "Sign-up closed"]}
+                          onChange={(v) => run(() => supabase.rpc("set_access_code_active", { p_code: c.id, p_on: v }))} />
+                        <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setConfirm({ id: c.id, label: `${p.code}, ${label(c).toLowerCase()}` })}>
+                          <RotateCcw size={13} /> New code
+                        </button>
+                      </div>
+                      <p className="mt-1.5 text-[11px] text-mute">{hint(c)} Changed {timeAgo(c.updated_at)}.</p>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <Modal open={!!confirm} onClose={() => setConfirm(null)} title={`Make a new code (${confirm?.label ?? ""})?`}>
+        <p className="text-sm text-gray-600">The current code stops working right away. Groups that already signed up are not affected.</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <button className="btn btn-ghost" onClick={() => setConfirm(null)}>Cancel</button>
+          <button className="btn btn-primary" disabled={busy} onClick={() => { const id = confirm!.id; setConfirm(null); run(() => supabase.rpc("regenerate_access_code", { p_code: id })); }}>
+            Make new code
+          </button>
+        </div>
+      </Modal>
+    </>
+  );
+}
+
 function FragmentRow({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
@@ -339,8 +441,19 @@ function Toggle({ on, onChange, labels = ["Accepting", "Not accepting"] }: { on:
 }
 
 // ------------------------------------------------------------------ students
-function StudentsTab({ isStaff, dir, students, advs, reqs, titleCounts, reload }: Ctx) {
+function StudentsTab({ isStaff, dir, students, advs, reqs, titleCounts, reload, pcs, deptPrograms }: Ctx) {
   const { supabase } = useSession();
+  const [moveError, setMoveError] = useState("");
+  const coordsOf = (code: string | null) => {
+    const prog = deptPrograms.find((p) => p.code === code);
+    return prog ? pcs.filter((c) => c.program_id === prog.id).map((c) => c.user_id) : [];
+  };
+  async function moveClass(s: Profile, coordinator: string) {
+    setMoveError("");
+    const { error } = await supabase.from("profiles").update({ class_coordinator: coordinator || null }).eq("id", s.id);
+    if (error) setMoveError(error.message);
+    reload();
+  }
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"active" | "none" | "completed" | "all">("active");
   const [reopen, setReopen] = useState<Profile | null>(null);
@@ -379,15 +492,16 @@ function StudentsTab({ isStaff, dir, students, advs, reqs, titleCounts, reload }
         </div>
         {isStaff && <button className="btn btn-primary btn-sm" onClick={() => setCreating(true)}><UserPlus size={14} /> New group</button>}
       </div>
+      <ErrorNote>{moveError}</ErrorNote>
       {shown.length === 0 ? (
-        <Empty icon={<Search size={20} />} title="No groups found" text="Groups appear here after their project manager signs up and chooses your college." />
+        <Empty icon={<Search size={20} />} title="No groups found" text="Groups appear here after their project manager signs up with an access code of your college." />
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-gray-200 bg-gray-50 text-xs text-gray-500">
               <tr>
                 <th className="p-3 font-semibold">Group</th>
-                <th className="p-3 font-semibold">Program</th>
+                <th className="p-3 font-semibold">Program · Coordinator</th>
                 <th className="p-3 font-semibold">Adviser</th>
                 <th className="p-3 font-semibold">Titles</th>
                 <th className="p-3" />
@@ -404,7 +518,17 @@ function StudentsTab({ isStaff, dir, students, advs, reqs, titleCounts, reload }
                       <p className="text-xs text-gray-500">{s.id_number} · {s.email} · started {fmtDate(s.created_at)}</p>
                       {s.group_members?.length > 0 && <p className="text-xs text-ink-soft">{s.group_members.join(", ")}</p>}
                     </td>
-                    <td className="p-3 text-xs">{s.program ?? "—"}</td>
+                    <td className="p-3 text-xs">
+                      <p className="font-semibold">{s.program ?? "—"}</p>
+                      {isStaff && !s.completed_at ? (
+                        <select className="input mt-1 py-1 text-xs" value={s.class_coordinator ?? ""} onChange={(e) => moveClass(s, e.target.value)} aria-label={`Coordinator of ${s.full_name}`}>
+                          <option value="">All coordinators of {s.program}</option>
+                          {coordsOf(s.program).map((id) => <option key={id} value={id}>{name(id)}&rsquo;s class</option>)}
+                        </select>
+                      ) : (
+                        <p className="text-mute">{s.class_coordinator && coordsOf(s.program).includes(s.class_coordinator) ? `${name(s.class_coordinator)}’s class` : "All coordinators"}</p>
+                      )}
+                    </td>
                     <td className="p-3 text-xs">
                       {s.completed_at ? <span className="chip bg-mint">Completed {fmtDate(s.completed_at)}</span>
                         : a ? <b>{name(a.adviser_id)}</b> : <span className="font-semibold text-red-600">None</span>}

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import {
+  KeyRound,
   ArrowLeftRight,
   GraduationCap,
   BookOpen,
@@ -49,6 +50,8 @@ export const ACTIONS: Record<string, { label: string; icon: LucideIcon; cls: str
   adviser_change_declined: { label: "Adviser change declined", icon: ArrowLeftRight, cls: "bg-danger-soft" },
   adviser_changed: { label: "Adviser changed (titles carried over)", icon: ArrowLeftRight, cls: "bg-sky" },
   adviser_removed: { label: "Adviser removed", icon: UserMinus, cls: "bg-danger-soft" },
+  access_code_changed: { label: "Access code changed", icon: KeyRound, cls: "bg-line" },
+  program_changed: { label: "Group moved to another program", icon: ArrowLeftRight, cls: "bg-sky" },
   coordinator_assigned: { label: "Program coordinator added", icon: ShieldCheck, cls: "bg-primary-100" },
   group_completed: { label: "Research completed", icon: GraduationCap, cls: "bg-mint" },
   group_reopened: { label: "Group reopened", icon: RotateCcw, cls: "bg-warn" },

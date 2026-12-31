@@ -250,12 +250,87 @@ ok(nextYear[0]?.title === title2 && nextYear[0].score >= 0.85, "Next groups' AI 
 const reopen = await staff.c.rpc("reopen_group", { p_student: stu.id, p_reason: "Marked by mistake (test)" });
 ok(!reopen.error, "Staff can reopen a group marked by mistake", reopen.error?.message);
 
+// 9b. Class access codes (one general code per program + one per coordinator) -------------
+const anon = createClient(URL, KEY, { auth: { persistSession: false } });
+const admin = createClient(URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+const { data: stuCodes } = await stu.c.from("access_codes").select("code");
+ok((stuCodes ?? []).length === 0, "Student groups cannot see access codes");
+const { data: advCodes } = await adv2.c.from("access_codes").select("code");
+ok((advCodes ?? []).length === 0, "An adviser who is not a coordinator cannot see access codes");
+const { data: coordCodes } = await coord.c.from("access_codes").select("id,code,coordinator_id").eq("program_id", bsit.id);
+const classCode = coordCodes?.find((c) => c.coordinator_id === coord.id);
+ok(coordCodes?.length === 1 && !!classCode, "Coordinator sees only the access code of their own class", `${coordCodes?.length} codes`);
+const { data: general } = await staff.c.from("access_codes").select("id,code").eq("program_id", bsit.id).is("coordinator_id", null).single();
+ok(!!general?.code, "Department staff sees the program's general code");
+ok(!!(await stu.c.rpc("regenerate_access_code", { p_code: classCode?.id })).error, "A student group cannot make a new access code");
+ok(!!(await ro.c.rpc("regenerate_access_code", { p_code: general?.id })).error, "The RDEC does not hand out access codes (the college does)");
+ok(!!(await adv2.c.rpc("regenerate_access_code", { p_code: classCode?.id })).error, "Another adviser cannot renew a coordinator's access code");
+const regen = await coord.c.rpc("regenerate_access_code", { p_code: classCode?.id });
+ok(!regen.error && regen.data && regen.data !== classCode?.code, "Coordinator makes a new access code for their class", regen.error?.message);
+const code = regen.data;
+ok(((await anon.rpc("check_access_code", { p_code: classCode?.code })).data ?? []).length === 0, "The old access code stops working");
+const { data: info } = await anon.rpc("check_access_code", { p_code: `${code.slice(0, 4)}-${code.slice(4).toLowerCase()}` });
+ok(info?.[0]?.program_code === "BSIT" && !!info[0].coordinator_name, "Sign-up page shows the program and coordinator of a code (dash and lower case accepted)", `${info?.[0]?.program_code} · ${info?.[0]?.coordinator_name}`);
+const regenGen = await staff.c.rpc("regenerate_access_code", { p_code: general?.id });
+ok(!regenGen.error && regenGen.data !== general?.code, "Department staff makes a new general code", regenGen.error?.message);
+
+const { data: otherDept } = await admin.from("departments").select("id").neq("id", dept).limit(1).single();
+const made = [];
+const signUp = async (meta) => {
+  const email = `e2e-code-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@researchsync.test`;
+  const r = await admin.auth.admin.createUser({ email, password: PASS, email_confirm: true, user_metadata: { first_name: "Code", last_name: "Tester", group_members: [], ...meta } });
+  if (r.data?.user) made.push(r.data.user.id);
+  return { ...r, email };
+};
+const profOf = async (id) => (await admin.from("profiles").select("role,department_id,program,class_coordinator").eq("id", id).single()).data;
+const classGrp = await signUp({ access_code: code, department_id: otherDept.id, program: "BSCRIM" });
+const cp = classGrp.data?.user ? await profOf(classGrp.data.user.id) : null;
+ok(cp?.role === "student" && cp.department_id === dept && cp.program === "BSIT" && cp.class_coordinator === coord.id,
+  "Sign-up with a coordinator's code places the group in that college, program, and class, whatever it claims", classGrp.error?.message ?? `${cp?.program}`);
+const genGrp = await signUp({ access_code: regenGen.data });
+const gp = genGrp.data?.user ? await profOf(genGrp.data.user.id) : null;
+ok(gp?.program === "BSIT" && gp.class_coordinator === null, "Sign-up with the general code puts the group under all coordinators of the program", genGrp.error?.message);
+ok(!!(await signUp({ department_id: dept, program: "BSIT" })).error, "Sign-up without an access code is refused");
+ok(!!(await signUp({ access_code: "ZZZZZZZZ" })).error, "Sign-up with a wrong access code is refused");
+const off = await coord.c.rpc("set_access_code_active", { p_code: classCode?.id, p_on: false });
+ok(!off.error, "Coordinator closes sign-up for their class", off.error?.message);
+ok(!!(await signUp({ access_code: code })).error, "A turned-off access code is refused");
+await coord.c.rpc("set_access_code_active", { p_code: classCode?.id, p_on: true });
+
+// per-class oversight with two coordinators on one program
+const cg = classGrp.data?.user?.id, gg = genGrp.data?.user?.id;
+await setCoord(staff, adv2.id, true);
+const mine = async (who) => new Set(((await who.c.rpc("my_coordinated_students")).data ?? []).map(String));
+let a1 = await mine(coord), a2 = await mine(adv2);
+ok(a1.has(cg) && !a2.has(cg), "Only the class's coordinator oversees a group that used their code");
+ok(a1.has(gg) && a2.has(gg), "Groups that used the general code are overseen by all coordinators of the program");
+const { data: adv2Code } = await adv2.c.from("access_codes").select("code").eq("program_id", bsit.id).eq("coordinator_id", adv2.id).maybeSingle();
+ok(!!adv2Code?.code, "A newly assigned coordinator gets their own access code");
+const grp = await as(classGrp.email);
+await grp.c.from("profiles").update({ class_coordinator: adv2.id, program: "BSIS" }).eq("id", cg);
+const self = await profOf(cg);
+ok(self?.class_coordinator === coord.id && self.program === "BSIT", "A group cannot move itself to another class or program");
+const moveCls = await staff.c.from("profiles").update({ class_coordinator: adv2.id }).eq("id", cg).select("class_coordinator").single();
+a1 = await mine(coord); a2 = await mine(adv2);
+ok(!moveCls.error && a2.has(cg) && !a1.has(cg), "Department staff moves a group to another coordinator's class", moveCls.error?.message);
+ok(!!(await staff.c.from("profiles").update({ class_coordinator: stu.id }).eq("id", cg)).error, "A group's class must belong to a coordinator of its program");
+await setCoord(staff, adv2.id, false);
+a1 = await mine(coord);
+ok(a1.has(cg) && (await profOf(cg))?.class_coordinator === null, "When a coordinator is removed, their class passes to the program's other coordinators");
+for (const id of made) await admin.auth.admin.deleteUser(id);
+
+const { data: progs } = await admin.from("programs").select("code").eq("department_id", dept).neq("code", "BSIT").limit(1);
+const other = progs?.[0]?.code;
+const move = await staff.c.from("profiles").update({ program: other }).eq("id", stu.id).select("program").single();
+ok(!move.error && move.data?.program === other, "Department staff can move a group to another program of the college", move.error?.message);
+await staff.c.from("profiles").update({ program: "BSIT" }).eq("id", stu.id);
+
 // 10. Abstract view + activity log --------------------------------------------
 await stu.c.rpc("log_abstract_view", { p_title: dup[0].id });
 const { data: stuLog } = await stu.c.from("activity_log").select("action").order("created_at");
 const actions = new Set(stuLog.map((l) => l.action));
 for (const a of ["title_checked", "proposal_submitted", "proposal_needs_revision", "proposal_revised", "proposal_approved", "message_sent", "abstract_viewed",
-  "adviser_application_sent", "adviser_application_accepted", "adviser_assigned", "adviser_change_requested", "adviser_change_approved", "adviser_changed", "group_completed", "group_reopened"])
+  "adviser_application_sent", "adviser_application_accepted", "adviser_assigned", "adviser_change_requested", "adviser_change_approved", "adviser_changed", "group_completed", "group_reopened", "program_changed"])
   ok(actions.has(a), `Student's activity log contains "${a}"`);
 const { data: advLog } = await adv.c.from("activity_log").select("id").eq("subject_id", stu.id);
 ok(advLog.length > 0, "Adviser sees the advisee's activity", `${advLog.length} entries`);

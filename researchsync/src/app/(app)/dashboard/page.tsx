@@ -7,6 +7,7 @@ import { useSession } from "@/components/SessionProvider";
 import { ActivityList } from "@/components/ActivityList";
 import { Avatar, Spinner, StatusChip, timeAgo } from "@/components/ui";
 import { useMyPrograms } from "@/lib/useMyPrograms";
+import { useMyGroups } from "@/lib/useMyGroups";
 import type { ActivityEntry, Advisement, Profile, Proposal, Review } from "@/lib/types";
 
 export default function Dashboard() {
@@ -240,6 +241,7 @@ function AdviserHome() {
 function CoordinatorHome() {
   const { profile, supabase, deptName } = useSession();
   const myPrograms = useMyPrograms();
+  const myGroups = useMyGroups();
   const [s, setS] = useState<null | {
     advisers: number; accepting: number; openSlots: number; students: number; without: number;
     changes: number; applications: number; status: Record<string, number>;
@@ -248,9 +250,9 @@ function CoordinatorHome() {
   useEffect(() => {
     (async () => {
       const dept = profile.department_id;
-      if (!dept || !myPrograms) return;
+      if (!dept || !myPrograms || (profile.role === "coordinator" && !myGroups)) return;
       let studQ = supabase.from("profiles").select("id").eq("role", "student").eq("department_id", dept).eq("is_active", true).is("completed_at", null);
-      if (profile.role === "coordinator") studQ = studQ.in("program", myPrograms);
+      if (profile.role === "coordinator") studQ = studQ.in("id", [...(myGroups ?? [])]);
       const [{ data: dir }, { data: studs }, { data: reqs }] = await Promise.all([
         supabase.rpc("adviser_directory", { p_dept: dept }),
         studQ,
@@ -278,7 +280,7 @@ function CoordinatorHome() {
         status,
       });
     })();
-  }, [supabase, profile.department_id, profile.role, myPrograms]);
+  }, [supabase, profile.department_id, profile.role, myPrograms, myGroups]);
 
   if (!s) return <Spinner />;
   return (

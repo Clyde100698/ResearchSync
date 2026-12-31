@@ -216,7 +216,8 @@ const figs = {};
   let b = "";
   const cx = 420, w = 380;
   const steps = [
-    ["Department Staff imports the college's titles and", "creates adviser and group accounts"],
+    ["Department Staff imports the college's titles,", "creates advisers, and assigns coordinators"],
+    ["Project manager registers the group with the", "coordinator's access code (college, program, class)"],
     ["Project manager lists the group members"],
     ["Group checks the proposed title with AI", "(verdict, similar studies, abstracts)"],
     ["Group applies to an adviser of its college"],
@@ -242,11 +243,12 @@ const figs = {};
 }
 
 // 8-12. User flows
-function userFlow(role, branches) {
+function userFlow(role, branches, pre) {
   const W = 1180, bw = Math.min(260, (W - 40) / branches.length - 16);
   let b = "", y = 20;
   b += oval(W / 2 - 70, y, 140, 44, "Start", { size: 15 }); y += 44;
   b += arrow(W / 2, y + 2, W / 2, y + 26); y += 28;
+  if (pre) { b += box(W / 2 - 170, y, 340, 62, pre, { size: 13.5 }); y += 62; b += arrow(W / 2, y + 2, W / 2, y + 26); y += 28; }
   b += box(W / 2 - 130, y, 260, 48, "Log in (email and password)", { size: 13.5 }); y += 48;
   b += arrow(W / 2, y + 2, W / 2, y + 26); y += 28;
   b += box(W / 2 - 130, y, 260, 48, `${role} Dashboard`, { size: 14, weight: 700, fill: GL }); y += 48;
@@ -275,13 +277,15 @@ figs.flow_ro = userFlow("RDEC", [
 ]);
 figs.flow_staff = userFlow("Department Staff", [
   ["Advisers", [["Create adviser accounts"], ["Set advisee limit and", "Accepting switch"]]],
-  ["Student Groups", [["Create group accounts", "(project manager)"], ["Assign or change", "adviser"], ["Reopen a completed", "group"]]],
+  ["Access Codes", [["View the codes of each", "program and coordinator"], ["Renew or close a code"]]],
+  ["Student Groups", [["Create group accounts", "when needed"], ["Assign or change", "adviser"], ["Reopen a completed", "group"]]],
   ["Program Coordinators", [["Assign one or more", "coordinators per program"], "Remove a coordinator"]],
   ["Requests", [["Decide change-of-adviser", "requests (programs", "without coordinator)"]]],
   ["Repository", [["Import the college's", "titles (Excel/CSV)"], ["Add or edit studies"]]],
 ]);
 figs.flow_coord = userFlow("Program Coordinator", [
-  ["My Programs", [["View groups of own", "programs and advisers"], ["Change a group's", "adviser"]]],
+  ["My Class", [["View the groups of", "own class and advisers"], ["Change a group's", "adviser"]]],
+  ["Access Codes", [["Give own code to", "the class"], ["Renew or close", "sign-up"]]],
   ["Requests", [["Approve or decline", "change-of-adviser", "requests with reason"]]],
   ["Advising", [["Same functions as a", "Research Adviser for", "own advisee groups"]]],
   ["Activity", [["View activity of", "own programs"]]],
@@ -299,7 +303,7 @@ figs.flow_student = userFlow("Student Group", [
   ["My Adviser", [["Apply to an adviser", "of own college"], ["Request change of", "adviser with reason"]]],
   ["My Titles", [["Submit title to", "adviser"], ["Revise after", "feedback"]]],
   ["Messages", [["Chat with adviser"], "Send attachments"]],
-]);
+], ["Sign up with the coordinator's access code", "(sets the college, program, and class)"]);
 
 (async () => {
   const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true, userDataDir: path.join(__dirname, "chrome-prof2"), args: ["--no-first-run"] });

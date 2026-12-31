@@ -5,14 +5,14 @@ import { Download, History } from "lucide-react";
 import { useSession } from "@/components/SessionProvider";
 import { ACTIONS, ActivityList, actionMeta } from "@/components/ActivityList";
 import { Empty, PageHeader, Spinner } from "@/components/ui";
-import { useMyPrograms } from "@/lib/useMyPrograms";
+import { useMyGroups } from "@/lib/useMyGroups";
 import type { ActivityEntry, Profile } from "@/lib/types";
 
 const PAGE = 50;
 
 export default function ActivityPage() {
   const { profile, supabase, people, loadPeople } = useSession();
-  const myPrograms = useMyPrograms();
+  const myGroups = useMyGroups();
   const [entries, setEntries] = useState<ActivityEntry[] | null>(null);
   const [action, setAction] = useState("");
   const [person, setPerson] = useState("");
@@ -34,12 +34,12 @@ export default function ActivityPage() {
       } else {
         let qy = supabase.from("profiles").select("*").eq("role", "student").order("last_name");
         if (profile.role === "coordinator" || profile.role === "staff") qy = qy.eq("department_id", profile.department_id!);
-        if (profile.role === "coordinator") qy = qy.in("program", myPrograms ?? []);
+        if (profile.role === "coordinator") qy = qy.in("id", [...(myGroups ?? [])]);
         const { data } = await qy;
         setStudents((data ?? []) as Profile[]);
       }
     })();
-  }, [supabase, profile.id, profile.role, profile.department_id, myPrograms]);
+  }, [supabase, profile.id, profile.role, profile.department_id, myGroups]);
 
   const query = useCallback(
     (offset: number) => {
